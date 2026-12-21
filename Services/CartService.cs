@@ -2,6 +2,7 @@ using System.Text.Json;
 using VUCoffee.Data;
 using VUCoffee.Models;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
 
 namespace VUCoffee;
 
@@ -11,11 +12,35 @@ public class CartService(IHttpContextAccessor accessor, ApplicationDbContext db)
     private ISession Session => accessor.HttpContext!.Session;
     public async Task<List<CartLine>> GetAsync()
     {
-        var ids = Read().Select(x => x.ProductId).ToArray();
+        var storedCart = Read();
+        var ids = storedCart.Select(x => x.ProductId).ToArray();
         var products = await db.Products.AsNoTracking().Where(p => ids.Contains(p.Id) && p.IsActive).ToDictionaryAsync(p => p.Id);
         var lines = new List<CartLine>();
-        foreach (var item in Read()) if (products.TryGetValue(item.ProductId, out var p))
+        foreach (var item in storedCart) if (products.TryGetValue(item.ProductId, out var p))
             lines.Add(new CartLine { ProductId=p.Id, Name=p.Name, ImageUrl=p.ImageUrl, Price=p.Price, Stock=p.Stock, Quantity=Math.Clamp(item.Quantity, 1, Math.Max(1,p.Stock)) });
+
+        var userId = accessor.HttpContext?.User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (!string.IsNullOrWhiteSpace(userId))
+        {
+            var presets = await db.CartPresetItems.Include(x => x.Product).Where(x => x.UserId == userId).ToListAsync();
+            foreach (var preset in presets)
+            {
+                if (preset.Product is { IsActive: true, Stock: > 0 } product)
+                {
+                    var existingLine = lines.FirstOrDefault(x => x.ProductId == product.Id);
+                    if (existingLine is null)
+                        lines.Add(new CartLine { ProductId = product.Id, Name = product.Name, ImageUrl = product.ImageUrl, Price = product.Price, Stock = product.Stock, Quantity = Math.Clamp(preset.Quantity, 1, product.Stock) });
+                    else
+                        existingLine.Quantity = Math.Min(product.Stock, existingLine.Quantity + preset.Quantity);
+                }
+            }
+            if (presets.Count > 0)
+            {
+                db.CartPresetItems.RemoveRange(presets);
+                await db.SaveChangesAsync();
+                Save(lines);
+            }
+        }
         return lines;
     }
     public List<CartLine> Read()

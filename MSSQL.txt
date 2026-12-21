@@ -1,4 +1,4 @@
--- VU Coffee: SQL Server database and sample catalog reference data.
+-- VU Coffee: SQL Server database, catalog reference data, demo customers, and preset carts.
 -- Prices are market references for 250g packs, not official VU Coffee prices.
 -- Create the database here, then start the app once so EF Core creates its compatible tables.
 -- After that, this catalog section can be run in SSMS. It is safe to rerun.
@@ -41,4 +41,88 @@ SELECT c.Name, c.Slug, c.Description, c.Price, N'', 20, 0, 1, SYSUTCDATETIME(), 
 FROM @Catalog AS c
 JOIN dbo.Categories AS cat ON cat.Name = c.CategoryName
 WHERE NOT EXISTS (SELECT 1 FROM dbo.Products AS p WHERE p.Slug = c.Slug);
+GO
+
+-- Create the one-time cart preset table used for the two demo customers.
+IF OBJECT_ID(N'dbo.AspNetUsers', N'U') IS NULL OR OBJECT_ID(N'dbo.AspNetRoles', N'U') IS NULL
+BEGIN
+    PRINT N'Run the app once first so Entity Framework creates the Identity tables.';
+    RETURN;
+END;
+
+IF OBJECT_ID(N'dbo.CartPresetItems', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.CartPresetItems
+    (
+        Id int IDENTITY(1,1) NOT NULL CONSTRAINT PK_CartPresetItems PRIMARY KEY,
+        UserId nvarchar(450) NOT NULL,
+        ProductId int NOT NULL,
+        Quantity int NOT NULL,
+        CONSTRAINT UQ_CartPresetItems_User_Product UNIQUE (UserId, ProductId),
+        CONSTRAINT CK_CartPresetItems_Quantity CHECK (Quantity > 0),
+        CONSTRAINT FK_CartPresetItems_AspNetUsers FOREIGN KEY (UserId) REFERENCES dbo.AspNetUsers(Id) ON DELETE CASCADE,
+        CONSTRAINT FK_CartPresetItems_Products FOREIGN KEY (ProductId) REFERENCES dbo.Products(Id)
+    );
+END;
+GO
+
+DECLARE @CustomerRoleId nvarchar(450);
+SELECT @CustomerRoleId = Id FROM dbo.AspNetRoles WHERE NormalizedName = N'CUSTOMER';
+IF @CustomerRoleId IS NULL
+BEGIN
+    SET @CustomerRoleId = CONVERT(nvarchar(450), NEWID());
+    INSERT dbo.AspNetRoles(Id, Name, NormalizedName, ConcurrencyStamp)
+    VALUES(@CustomerRoleId, N'Customer', N'CUSTOMER', CONVERT(nvarchar(36), NEWID()));
+END;
+
+DECLARE @PasswordHash nvarchar(max) = N'AQAAAAIAAYagAAAAEF5kiHvuNHIHZsjP19yDwFXB2xjjrG0Mil4iwdcOZqHj34bWruPQ/MdRsiZnwPyG8g==';
+DECLARE @Customer1Id nvarchar(450), @Customer2Id nvarchar(450);
+
+SELECT @Customer1Id = Id FROM dbo.AspNetUsers WHERE NormalizedEmail = N'KHACH1@VUCOFFEE.VN';
+IF @Customer1Id IS NULL
+BEGIN
+    SET @Customer1Id = CONVERT(nvarchar(450), NEWID());
+    INSERT dbo.AspNetUsers
+        (Id, UserName, NormalizedUserName, Email, NormalizedEmail, EmailConfirmed,
+         PasswordHash, SecurityStamp, ConcurrencyStamp, PhoneNumber, PhoneNumberConfirmed,
+         TwoFactorEnabled, LockoutEnd, LockoutEnabled, AccessFailedCount, FullName, Address, CreatedAt)
+    VALUES
+        (@Customer1Id, N'khach1@vucoffee.vn', N'KHACH1@VUCOFFEE.VN', N'khach1@vucoffee.vn', N'KHACH1@VUCOFFEE.VN', 1,
+         @PasswordHash, CONVERT(nvarchar(36), NEWID()), CONVERT(nvarchar(36), NEWID()), N'0909000001', 0,
+         0, NULL, 1, 0, N'Khách Demo 1', N'Quận 1, TP. Hồ Chí Minh', SYSUTCDATETIME());
+END
+ELSE
+    UPDATE dbo.AspNetUsers SET PasswordHash = @PasswordHash, LockoutEnd = NULL, AccessFailedCount = 0 WHERE Id = @Customer1Id;
+
+SELECT @Customer2Id = Id FROM dbo.AspNetUsers WHERE NormalizedEmail = N'KHACH2@VUCOFFEE.VN';
+IF @Customer2Id IS NULL
+BEGIN
+    SET @Customer2Id = CONVERT(nvarchar(450), NEWID());
+    INSERT dbo.AspNetUsers
+        (Id, UserName, NormalizedUserName, Email, NormalizedEmail, EmailConfirmed,
+         PasswordHash, SecurityStamp, ConcurrencyStamp, PhoneNumber, PhoneNumberConfirmed,
+         TwoFactorEnabled, LockoutEnd, LockoutEnabled, AccessFailedCount, FullName, Address, CreatedAt)
+    VALUES
+        (@Customer2Id, N'khach2@vucoffee.vn', N'KHACH2@VUCOFFEE.VN', N'khach2@vucoffee.vn', N'KHACH2@VUCOFFEE.VN', 1,
+         @PasswordHash, CONVERT(nvarchar(36), NEWID()), CONVERT(nvarchar(36), NEWID()), N'0909000002', 0,
+         0, NULL, 1, 0, N'Khách Demo 2', N'Quận 3, TP. Hồ Chí Minh', SYSUTCDATETIME());
+END
+ELSE
+    UPDATE dbo.AspNetUsers SET PasswordHash = @PasswordHash, LockoutEnd = NULL, AccessFailedCount = 0 WHERE Id = @Customer2Id;
+
+IF NOT EXISTS (SELECT 1 FROM dbo.AspNetUserRoles WHERE UserId = @Customer1Id AND RoleId = @CustomerRoleId)
+    INSERT dbo.AspNetUserRoles(UserId, RoleId) VALUES(@Customer1Id, @CustomerRoleId);
+IF NOT EXISTS (SELECT 1 FROM dbo.AspNetUserRoles WHERE UserId = @Customer2Id AND RoleId = @CustomerRoleId)
+    INSERT dbo.AspNetUserRoles(UserId, RoleId) VALUES(@Customer2Id, @CustomerRoleId);
+
+DELETE FROM dbo.CartPresetItems WHERE UserId IN (@Customer1Id, @Customer2Id);
+INSERT dbo.CartPresetItems(UserId, ProductId, Quantity)
+SELECT @Customer1Id, Id, 1 FROM dbo.Products WHERE Slug = N'arabica-da-lat-rang-moc-250g';
+INSERT dbo.CartPresetItems(UserId, ProductId, Quantity)
+SELECT @Customer1Id, Id, 1 FROM dbo.Products WHERE Slug = N'ca-phe-rang-xay-250g';
+INSERT dbo.CartPresetItems(UserId, ProductId, Quantity)
+SELECT @Customer2Id, Id, 1 FROM dbo.Products WHERE Slug = N'robusta-da-lat-rang-moc-250g';
+INSERT dbo.CartPresetItems(UserId, ProductId, Quantity)
+SELECT @Customer2Id, Id, 1 FROM dbo.Products WHERE Slug = N'catimor-nui-min-250g';
+SELECT Email, FullName FROM dbo.AspNetUsers WHERE Id IN (@Customer1Id, @Customer2Id);
 GO

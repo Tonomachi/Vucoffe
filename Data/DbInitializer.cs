@@ -10,6 +10,27 @@ public static class DbInitializer
     {
         var db = services.GetRequiredService<ApplicationDbContext>();
         var schemaCreated = await db.Database.EnsureCreatedAsync();
+        if (db.Database.IsSqlServer())
+        {
+            await db.Database.ExecuteSqlRawAsync("""
+                IF OBJECT_ID(N'dbo.AspNetUsers', N'U') IS NOT NULL
+                   AND OBJECT_ID(N'dbo.Products', N'U') IS NOT NULL
+                   AND OBJECT_ID(N'dbo.CartPresetItems', N'U') IS NULL
+                BEGIN
+                    CREATE TABLE dbo.CartPresetItems
+                    (
+                        Id int IDENTITY(1,1) NOT NULL CONSTRAINT PK_CartPresetItems PRIMARY KEY,
+                        UserId nvarchar(450) NOT NULL,
+                        ProductId int NOT NULL,
+                        Quantity int NOT NULL,
+                        CONSTRAINT UQ_CartPresetItems_User_Product UNIQUE (UserId, ProductId),
+                        CONSTRAINT CK_CartPresetItems_Quantity CHECK (Quantity > 0),
+                        CONSTRAINT FK_CartPresetItems_AspNetUsers FOREIGN KEY (UserId) REFERENCES dbo.AspNetUsers(Id) ON DELETE CASCADE,
+                        CONSTRAINT FK_CartPresetItems_Products FOREIGN KEY (ProductId) REFERENCES dbo.Products(Id)
+                    );
+                END;
+                """);
+        }
         var roles = services.GetRequiredService<RoleManager<IdentityRole>>();
         foreach (var role in new[] { "Admin", "Customer" })
         {

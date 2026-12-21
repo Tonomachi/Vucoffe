@@ -34,4 +34,4 @@ Tài khoản khách hàng được đăng ký trực tiếp trên website. Khôn
 
 Mã nguồn thiết lập `EnsureCreated` để tiện chạy đồ án mẫu. Nếu thay đổi cấu trúc database trong quá trình phát triển, cần xóa file database cục bộ để khởi tạo lại hoặc chuyển sang EF Core migrations.
 
-`MSSQL.txt` tạo database trống và có câu lệnh SQL nhập danh mục/sản phẩm tham khảo. Ứng dụng tự tạo schema tương thích khi kết nối đến database trống. `EnsureCreated` không cập nhật schema của database đã có bảng; khi đổi schema cần dùng database mới hoặc chuyển dự án sang EF Core migrations. `MySQL.txt` không còn được dùng vì ứng dụng hiện chỉ hỗ trợ SQL Server.
+`MSSQL.txt` tạo database trống và có câu lệnh SQL nhập danh mục, sản phẩm tham khảo, hai khách demo và giỏ hàng nạp sẵn. Ứng dụng tự tạo schema tương thích khi kết nối đến database trống. `EnsureCreated` không cập nhật schema của database đã có bảng; khi đổi schema cần dùng database mới hoặc chuyển dự án sang EF Core migrations. `MySQL.txt` không còn được dùng vì ứng dụng hiện chỉ hỗ trợ SQL Server.
