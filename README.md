@@ -1,0 +1,40 @@
+# VU Coffee
+
+Website bán cà phê theo mô hình ASP.NET Core MVC, C#, Entity Framework Core và SQLite. Dữ liệu SQLite được tạo tự động trong thư mục ứng dụng ở lần chạy đầu tiên, nên không cần cài SQL Server để chạy bản này.
+
+## Mở và chạy
+
+1. Cài Visual Studio Community 2022 với workload **ASP.NET and web development** và **.NET 8 SDK**.
+2. Mở thư mục `VUCoffee` trong Visual Studio hoặc mở tệp `VUCoffee.csproj`.
+3. Chọn cấu hình chạy `https`/`http` rồi nhấn **F5** hoặc **Ctrl+F5**. Lần chạy đầu cần kết nối Internet để khôi phục các gói NuGet.
+4. Ứng dụng tự tạo cơ sở dữ liệu, tài khoản quản trị và dữ liệu mẫu.
+
+Tài khoản quản trị mẫu:
+
+- Email: `admin@vucoffee.vn`
+- Mật khẩu: `VuCoffee@123`
+
+Đổi mật khẩu mẫu trước khi triển khai website lên môi trường công khai. Tài khoản khách hàng được đăng ký trực tiếp trên website.
+
+## Chức năng hiện có
+
+- Trang chủ, danh sách sản phẩm, tìm kiếm, lọc danh mục, sắp xếp và trang chi tiết.
+- Đăng ký/đăng nhập và phân quyền khách hàng/quản trị viên.
+- Giỏ hàng lưu theo phiên, đặt hàng COD, kiểm tra tồn kho và lịch sử đơn hàng.
+- Trang quản trị sản phẩm, danh mục, đơn hàng, trạng thái xử lý và tổng quan.
+- Giao diện responsive cho màn hình máy tính và điện thoại.
+
+Ảnh minh họa hiện tham chiếu tới Unsplash nên cần Internet để tải ảnh. Có thể thay `ImageUrl` trong dữ liệu mẫu hoặc trang quản trị bằng đường dẫn ảnh riêng.
+
+## Cấu trúc
+
+- `Controllers/`, `Areas/Admin/Controllers/`: luồng xử lý MVC và quản trị.
+- `Models/`: dữ liệu và view model.
+- `Data/`: EF Core context và dữ liệu khởi tạo.
+- `Views/`, `Areas/Admin/Views/`: giao diện Razor.
+- `wwwroot/css/site.css`: giao diện và responsive.
+- Cơ sở dữ liệu: `vuc coffee.db` cạnh tệp dự án khi chạy.
+
+Mã nguồn thiết lập `EnsureCreated` để tiện chạy đồ án mẫu. Nếu thay đổi cấu trúc database trong quá trình phát triển, cần xóa file database cục bộ để khởi tạo lại hoặc chuyển sang EF Core migrations.
+
+Hai script database độc lập để tham khảo/chạy bằng hệ quản trị tương ứng: `MySQL.txt` (MySQL 8+) và `MSSQL.txt` (SQL Server 2019+). Mỗi script gồm lệnh tạo database, bảng và dữ liệu mẫu. Bản ứng dụng ASP.NET hiện tại vẫn cấu hình SQLite mặc định; chạy một trong hai script này chưa tự đổi nhà cung cấp database trong ứng dụng.

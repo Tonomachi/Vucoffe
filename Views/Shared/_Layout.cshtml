@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] · VU Coffee</title>
+    <meta name="description" content="VU Coffee — cà phê chọn lọc, rang mới mỗi ngày." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+<div class="announcement">Cà phê chọn lọc · Rang mới mỗi ngày <span>Giao hàng toàn quốc</span></div>
+<header class="site-header"><div class="container nav-wrap">
+    <a class="brand" asp-controller="Home" asp-action="Index"><span class="brand-mark">VU</span><span>COFFEE<small>ROASTERY & GOODS</small></span></a>
+    <nav class="main-nav"><a asp-controller="Home" asp-action="Index">Trang chủ</a><a asp-controller="Home" asp-action="Shop">Sản phẩm</a><a asp-controller="Home" asp-action="About">Câu chuyện</a><a asp-controller="Home" asp-action="Contact">Liên hệ</a></nav>
+    <div class="nav-actions"><form asp-controller="Home" asp-action="Shop" method="get" class="nav-search"><input name="q" placeholder="Tìm cà phê..." aria-label="Tìm sản phẩm" /><button aria-label="Tìm">⌕</button></form>
+        <a class="icon-link" asp-controller="Cart" asp-action="Index">Giỏ hàng</a>
+        @if(User.Identity?.IsAuthenticated==true){<a class="icon-link" asp-controller="Orders" asp-action="Index">Đơn hàng</a><form asp-controller="Account" asp-action="Logout" method="post"><button class="link-button">Đăng xuất</button></form>}
+        else{<a class="icon-link" asp-controller="Account" asp-action="Login">Đăng nhập</a>}
+        @if(User.IsInRole("Admin")){<a class="admin-link" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Quản trị ↗</a>}
+    </div>
+</div></header>
+<main>@if(TempData["Notice"] is string notice){<div class="container"><div class="flash success">@notice</div></div>}@if(TempData["Error"] is string error){<div class="container"><div class="flash error">@error</div></div>}@RenderBody()</main>
+<footer class="site-footer"><div class="container footer-grid"><div><a class="brand footer-brand" asp-controller="Home" asp-action="Index"><span class="brand-mark">VU</span><span>COFFEE<small>ROASTERY & GOODS</small></span></a><p>Cà phê tử tế, bắt đầu từ những hạt cà phê được chọn kỹ và rang bằng sự trân trọng.</p></div><div><h4>Khám phá</h4><a asp-controller="Home" asp-action="Shop">Tất cả sản phẩm</a><a asp-controller="Home" asp-action="About">Câu chuyện VU</a></div><div><h4>Hỗ trợ</h4><a asp-controller="Home" asp-action="Contact">Liên hệ</a><a asp-controller="Orders" asp-action="Index">Theo dõi đơn hàng</a></div><div><h4>Ghé thăm</h4><p>Hà Nội, Việt Nam<br />hello@vucoffee.vn<br />08:00 – 21:00 mỗi ngày</p></div></div><div class="container copyright">© @DateTime.Now.Year VU Coffee. Cà phê ngon, ngày vui.</div></footer>
+@await RenderSectionAsync("Scripts", required: false)
+</body></html>

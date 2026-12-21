@@ -1,0 +1,3 @@
+@model IEnumerable<Category>
+@{ViewData["Title"]="Danh mục";}
+<div class="admin-heading"><div><div class="eyebrow">CATALOG ORGANIZATION</div><h1>Danh mục</h1><p>Nhóm sản phẩm để khách dễ khám phá.</p></div><a class="button button-dark" asp-action="Create">+ Thêm danh mục</a></div><div class="admin-panel"><div class="table-wrap"><table><thead><tr><th>Tên danh mục</th><th>Mô tả</th><th>Số sản phẩm</th><th></th></tr></thead><tbody>@foreach(var c in Model){<tr><td><strong>@c.Name</strong></td><td>@c.Description</td><td>@c.Products.Count</td><td class="row-actions"><a asp-action="Edit" asp-route-id="@c.Id">Sửa</a><form asp-action="Delete" asp-route-id="@c.Id" method="post"><button>Xóa</button></form></td></tr>}</tbody></table></div></div>

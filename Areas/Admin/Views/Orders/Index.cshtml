@@ -1,0 +1,3 @@
+@model IEnumerable<Order>
+@{ViewData["Title"]="Đơn hàng";}
+<div class="admin-heading"><div><div class="eyebrow">ORDER MANAGEMENT</div><h1>Đơn hàng</h1><p>Kiểm tra và cập nhật trạng thái xử lý.</p></div></div><div class="admin-panel"><div class="table-wrap"><table><thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>Ngày đặt</th><th>Tổng tiền</th><th>Trạng thái</th><th></th></tr></thead><tbody>@foreach(var o in Model){<tr><td>#VU-@o.Id.ToString("D5")</td><td>@o.CustomerName<br/><small>@o.Phone</small></td><td>@o.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td><td>@o.Total.ToString("N0") ₫</td><td><span class="status">@o.Status</span></td><td><a asp-action="Details" asp-route-id="@o.Id">Xem →</a></td></tr>}</tbody></table></div></div>
