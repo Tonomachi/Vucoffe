@@ -1,15 +1,15 @@
-﻿-- VU Coffee: SQL Server database and sample catalog reference data.
+-- VU Coffee: SQL Server database and sample catalog reference data.
 -- Prices are market references for 250g packs, not official VU Coffee prices.
 -- Create the database here, then start the app once so EF Core creates its compatible tables.
 -- After that, this catalog section can be run in SSMS. It is safe to rerun.
 
-IF DB_ID(N'VUCoffeeApp') IS NULL
+IF DB_ID(N'VUCoffeeFresh') IS NULL
 BEGIN
-    CREATE DATABASE [VUCoffeeApp];
+    CREATE DATABASE [VUCoffeeFresh];
 END;
 GO
 
-USE [VUCoffeeApp];
+USE [VUCoffeeFresh];
 GO
 
 IF OBJECT_ID(N'dbo.Categories', N'U') IS NULL
