@@ -3,13 +3,13 @@
 -- Create the database here, then start the app once so EF Core creates its compatible tables.
 -- After that, this catalog section can be run in SSMS. It is safe to rerun.
 
-IF DB_ID(N'VUCoffeeFresh') IS NULL
+IF DB_ID(N'vucoffe') IS NULL
 BEGIN
-    CREATE DATABASE [VUCoffeeFresh];
+    CREATE DATABASE [vucoffe];
 END;
 GO
 
-USE [VUCoffeeFresh];
+USE [vucoffe];
 GO
 
 IF OBJECT_ID(N'dbo.Categories', N'U') IS NULL
