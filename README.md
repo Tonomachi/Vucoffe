@@ -1,13 +1,14 @@
 # VU Coffee
 
-Website bán cà phê theo mô hình ASP.NET Core MVC, C#, Entity Framework Core và SQLite. Dữ liệu SQLite được tạo tự động trong thư mục ứng dụng ở lần chạy đầu tiên, nên không cần cài SQL Server để chạy bản này.
+Website bán cà phê theo mô hình ASP.NET Core MVC, C#, Entity Framework Core và SQL Server.
 
 ## Mở và chạy
 
 1. Cài Visual Studio Community 2022 với workload **ASP.NET and web development** và **.NET 8 SDK**.
-2. Mở thư mục `VUCoffee` trong Visual Studio hoặc mở tệp `VUCoffee.csproj`.
-3. Chọn cấu hình chạy `https`/`http` rồi nhấn **F5** hoặc **Ctrl+F5**. Lần chạy đầu cần kết nối Internet để khôi phục các gói NuGet.
-4. Ứng dụng tự tạo cơ sở dữ liệu, tài khoản quản trị và dữ liệu mẫu.
+2. Tạo một database SQL Server trống và cấu hình biến môi trường `ConnectionStrings__DefaultConnection` bằng connection string của database đó. Không lưu mật khẩu trong `appsettings.json` hoặc Git.
+3. Mở thư mục `VUCoffee` trong Visual Studio hoặc mở tệp `VUCoffee.csproj`.
+4. Chọn cấu hình chạy `https`/`http` rồi nhấn **F5** hoặc **Ctrl+F5**. Lần chạy đầu cần kết nối Internet để khôi phục các gói NuGet.
+5. Ứng dụng tạo schema theo các model Entity Framework, rồi thêm dữ liệu mẫu nếu các bảng danh mục đang trống.
 
 Tài khoản quản trị mẫu:
 
@@ -37,4 +38,4 @@ Tài khoản quản trị mẫu:
 
 Mã nguồn thiết lập `EnsureCreated` để tiện chạy đồ án mẫu. Nếu thay đổi cấu trúc database trong quá trình phát triển, cần xóa file database cục bộ để khởi tạo lại hoặc chuyển sang EF Core migrations.
 
-Hai script database độc lập để tham khảo/chạy bằng hệ quản trị tương ứng: `MySQL.txt` (MySQL 8+) và `MSSQL.txt` (SQL Server 2019+). Mỗi script gồm lệnh tạo database, bảng và dữ liệu mẫu. Bản ứng dụng ASP.NET hiện tại vẫn cấu hình SQLite mặc định; chạy một trong hai script này chưa tự đổi nhà cung cấp database trong ứng dụng.
+`MySQL.txt` và `MSSQL.txt` là các script schema độc lập để tham khảo. Schema trong đó không khớp schema Entity Framework và ASP.NET Identity mà ứng dụng sử dụng; không chạy script đó lên database mà ứng dụng đang kết nối. Ứng dụng tự tạo schema tương thích khi kết nối đến database trống.
