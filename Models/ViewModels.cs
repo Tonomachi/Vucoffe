@@ -7,7 +7,7 @@ public class RegisterViewModel
     [Required, StringLength(120)] [Display(Name="Họ và tên")] public string FullName { get; set; } = "";
     [Required, EmailAddress] [Display(Name="Email")] public string Email { get; set; } = "";
     [Required, Phone] [Display(Name="Số điện thoại")] public string PhoneNumber { get; set; } = "";
-    [Required, MinLength(6), DataType(DataType.Password)] [Display(Name="Mật khẩu")] public string Password { get; set; } = "";
+    [Required, MinLength(8), DataType(DataType.Password)] [Display(Name="Mật khẩu")] public string Password { get; set; } = "";
     [DataType(DataType.Password), Compare(nameof(Password))] [Display(Name="Nhập lại mật khẩu")] public string ConfirmPassword { get; set; } = "";
 }
 
@@ -34,9 +34,16 @@ public class ProductFormViewModel
     [Required, StringLength(160)] [Display(Name="Tên sản phẩm")] public string Name { get; set; } = "";
     [Required, StringLength(2000)] [Display(Name="Mô tả")] public string Description { get; set; } = "";
     [Range(1000, 100000000)] [Display(Name="Giá bán (₫)")] public decimal Price { get; set; }
-    [Required] [Display(Name="Ảnh (URL)")] public string ImageUrl { get; set; } = "";
+    [StringLength(500), Url] [Display(Name="Ảnh (URL, không bắt buộc)")] public string? ImageUrl { get; set; }
     [Range(0, 100000)] [Display(Name="Tồn kho")] public int Stock { get; set; }
     [Range(1, int.MaxValue, ErrorMessage="Vui lòng chọn danh mục.")] [Display(Name="Danh mục")] public int CategoryId { get; set; }
     [Display(Name="Sản phẩm nổi bật")] public bool IsFeatured { get; set; }
     [Display(Name="Đang kinh doanh")] public bool IsActive { get; set; } = true;
+}
+
+public class CategoryFormViewModel
+{
+    public int Id { get; set; }
+    [Required, StringLength(100)] [Display(Name="Tên danh mục")] public string Name { get; set; } = "";
+    [StringLength(500)] [Display(Name="Mô tả")] public string? Description { get; set; }
 }

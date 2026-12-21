@@ -9,13 +9,9 @@ Website bán cà phê theo mô hình ASP.NET Core MVC, C#, Entity Framework Core
 3. Mở thư mục `VUCoffee` trong Visual Studio hoặc mở tệp `VUCoffee.csproj`.
 4. Chọn cấu hình chạy `https`/`http` rồi nhấn **F5** hoặc **Ctrl+F5**. Lần chạy đầu cần kết nối Internet để khôi phục các gói NuGet.
 5. Ứng dụng tạo schema theo các model Entity Framework và thêm danh mục cùng sáu sản phẩm tham khảo khi database chưa có danh mục. Ảnh để trống; tồn kho khởi tạo là 20 sản phẩm/mặt hàng để demo và cần sửa theo thực tế.
+6. Để tạo tài khoản quản trị trên database mới, đặt `BootstrapAdmin__Email` và `BootstrapAdmin__Password` trong biến môi trường trước khi chạy app. Mật khẩu phải có ít nhất 8 ký tự, chữ hoa, chữ thường, số và ký tự đặc biệt. Đóng rồi mở lại Visual Studio sau khi đặt biến môi trường.
 
-Tài khoản quản trị mẫu:
-
-- Email: `admin@vucoffee.vn`
-- Mật khẩu: `VuCoffee@123`
-
-Đổi mật khẩu mẫu trước khi triển khai website lên môi trường công khai. Tài khoản khách hàng được đăng ký trực tiếp trên website.
+Tài khoản khách hàng được đăng ký trực tiếp trên website. Không đặt mật khẩu quản trị hoặc chuỗi kết nối trong source control.
 
 ## Chức năng hiện có
 
@@ -38,4 +34,4 @@ Tài khoản quản trị mẫu:
 
 Mã nguồn thiết lập `EnsureCreated` để tiện chạy đồ án mẫu. Nếu thay đổi cấu trúc database trong quá trình phát triển, cần xóa file database cục bộ để khởi tạo lại hoặc chuyển sang EF Core migrations.
 
-`MSSQL.txt` tạo database trống và có câu lệnh SQL nhập danh mục/sản phẩm tham khảo. Ứng dụng tự tạo schema tương thích khi kết nối đến database trống. `MySQL.txt` không còn được dùng vì ứng dụng hiện chỉ hỗ trợ SQL Server.
+`MSSQL.txt` tạo database trống và có câu lệnh SQL nhập danh mục/sản phẩm tham khảo. Ứng dụng tự tạo schema tương thích khi kết nối đến database trống. `EnsureCreated` không cập nhật schema của database đã có bảng; khi đổi schema cần dùng database mới hoặc chuyển dự án sang EF Core migrations. `MySQL.txt` không còn được dùng vì ứng dụng hiện chỉ hỗ trợ SQL Server.

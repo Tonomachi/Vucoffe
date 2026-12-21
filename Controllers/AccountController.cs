@@ -19,7 +19,7 @@ public class AccountController(UserManager<ApplicationUser> users, SignInManager
     [HttpPost, ValidateAntiForgeryToken] public async Task<IActionResult> Login(LoginViewModel model)
     {
         if(!ModelState.IsValid)return View(model);
-        var result=await signIn.PasswordSignInAsync(model.Email,model.Password,model.RememberMe,false);
+        var result=await signIn.PasswordSignInAsync(model.Email,model.Password,model.RememberMe,true);
         if(result.Succeeded)return LocalRedirect(Url.IsLocalUrl(model.ReturnUrl)?model.ReturnUrl!:Url.Action("Index","Home")!);
         ModelState.AddModelError(string.Empty,"Email hoặc mật khẩu chưa chính xác.");return View(model);
     }

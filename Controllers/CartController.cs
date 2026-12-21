@@ -23,6 +23,7 @@ public class CartController(CartService cart, ApplicationDbContext db) : Control
     [Authorize, HttpPost, ValidateAntiForgeryToken] public async Task<IActionResult> Checkout(CheckoutViewModel model)
     {
         var lines=await cart.GetAsync(); if(!lines.Any()){TempData["Error"]="Giỏ hàng đang trống.";return RedirectToAction(nameof(Index));}
+        if (model.PaymentMethod != "COD") ModelState.AddModelError(nameof(model.PaymentMethod), "Phương thức thanh toán không hợp lệ.");
         foreach(var line in lines)if(line.Quantity>line.Stock)ModelState.AddModelError("","Số lượng sản phẩm đã thay đổi. Vui lòng kiểm tra lại giỏ hàng.");
         if(!ModelState.IsValid)return View(model);
         var user=await db.Users.FirstAsync(x=>x.UserName==User.Identity!.Name);

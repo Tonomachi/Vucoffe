@@ -14,10 +14,22 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
+        builder.Entity<Category>().HasIndex(x => x.Name).IsUnique();
         builder.Entity<Product>().HasIndex(x => x.Slug).IsUnique();
         builder.Entity<Product>().Property(x => x.Price).HasPrecision(18, 0);
+        builder.Entity<Product>().ToTable(t =>
+        {
+            t.HasCheckConstraint("CK_Products_Price_NonNegative", "[Price] >= 0");
+            t.HasCheckConstraint("CK_Products_Stock_NonNegative", "[Stock] >= 0");
+        });
         builder.Entity<Order>().Property(x => x.Total).HasPrecision(18, 0);
+        builder.Entity<Order>().ToTable(t => t.HasCheckConstraint("CK_Orders_Total_NonNegative", "[Total] >= 0"));
         builder.Entity<OrderItem>().Property(x => x.UnitPrice).HasPrecision(18, 0);
+        builder.Entity<OrderItem>().ToTable(t =>
+        {
+            t.HasCheckConstraint("CK_OrderItems_UnitPrice_NonNegative", "[UnitPrice] >= 0");
+            t.HasCheckConstraint("CK_OrderItems_Quantity_Positive", "[Quantity] > 0");
+        });
         builder.Entity<Order>().HasMany(x => x.Items).WithOne(x => x.Order).HasForeignKey(x => x.OrderId).OnDelete(DeleteBehavior.Cascade);
     }
 }
