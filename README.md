@@ -8,7 +8,7 @@ Website bán cà phê theo mô hình ASP.NET Core MVC, C#, Entity Framework Core
 2. Tạo một database SQL Server trống và cấu hình biến môi trường `ConnectionStrings__DefaultConnection` bằng connection string của database đó. Không lưu mật khẩu trong `appsettings.json` hoặc Git.
 3. Mở thư mục `VUCoffee` trong Visual Studio hoặc mở tệp `VUCoffee.csproj`.
 4. Chọn cấu hình chạy `https`/`http` rồi nhấn **F5** hoặc **Ctrl+F5**. Lần chạy đầu cần kết nối Internet để khôi phục các gói NuGet.
-5. Ứng dụng tạo schema theo các model Entity Framework. Ứng dụng không tự thêm sản phẩm mẫu; sản phẩm và danh mục cần được nhập bằng trang quản trị hoặc SQL Server.
+5. Ứng dụng tạo schema theo các model Entity Framework và thêm danh mục cùng sáu sản phẩm tham khảo khi database chưa có danh mục. Ảnh để trống; tồn kho khởi tạo là 20 sản phẩm/mặt hàng để demo và cần sửa theo thực tế.
 
 Tài khoản quản trị mẫu:
 
@@ -38,4 +38,4 @@ Tài khoản quản trị mẫu:
 
 Mã nguồn thiết lập `EnsureCreated` để tiện chạy đồ án mẫu. Nếu thay đổi cấu trúc database trong quá trình phát triển, cần xóa file database cục bộ để khởi tạo lại hoặc chuyển sang EF Core migrations.
 
-`MSSQL.txt` chỉ tạo database trống cho ứng dụng. `MySQL.txt` không còn được dùng vì ứng dụng hiện chỉ hỗ trợ SQL Server. Ứng dụng tự tạo schema tương thích khi kết nối đến database trống.
+`MSSQL.txt` tạo database trống và có câu lệnh SQL nhập danh mục/sản phẩm tham khảo. Ứng dụng tự tạo schema tương thích khi kết nối đến database trống. `MySQL.txt` không còn được dùng vì ứng dụng hiện chỉ hỗ trợ SQL Server.

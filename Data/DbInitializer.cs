@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using VUCoffee.Models;
 
 namespace VUCoffee.Data;
 
@@ -40,5 +41,24 @@ public static class DbInitializer
             .ToListAsync();
         db.Categories.RemoveRange(emptyDemoCategories);
         await db.SaveChangesAsync();
+
+        if (await db.Categories.AnyAsync()) return;
+
+        var beans = new Category { Name = "Cà phê hạt", Description = "Cà phê hạt rang, quy cách tham khảo 250g." };
+        var ground = new Category { Name = "Cà phê bột", Description = "Cà phê rang xay, quy cách tham khảo 250g." };
+        db.Categories.AddRange(beans, ground);
+        await db.SaveChangesAsync();
+
+        db.Products.AddRange(
+            MarketProduct("Arabica Đà Lạt rang mộc 250g", "arabica-da-lat-rang-moc-250g", "Cà phê Arabica rang mộc, gói 250g.", 250000, beans),
+            MarketProduct("Robusta Đà Lạt rang mộc 250g", "robusta-da-lat-rang-moc-250g", "Cà phê Robusta rang mộc, gói 250g.", 220000, beans),
+            MarketProduct("Robusta Cư M’gar 250g", "robusta-cu-mgar-250g", "Cà phê Robusta nguồn gốc Cư M’gar, gói 250g.", 110000, beans),
+            MarketProduct("Catimor Núi Min 250g", "catimor-nui-min-250g", "Cà phê Catimor, gói 250g.", 190000, beans),
+            MarketProduct("Arabica rang xay 250g", "arabica-rang-xay-250g", "Cà phê Arabica dạng rang xay, gói 250g.", 221000, ground),
+            MarketProduct("Cà phê rang xay 250g", "ca-phe-rang-xay-250g", "Cà phê rang xay, gói 250g.", 180000, ground));
+        await db.SaveChangesAsync();
     }
+
+    private static Product MarketProduct(string name, string slug, string description, decimal price, Category category) =>
+        new() { Name = name, Slug = slug, Description = description, Price = price, ImageUrl = "", Stock = 20, IsFeatured = false, Category = category, IsActive = true };
 }

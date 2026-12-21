@@ -1,7 +1,44 @@
-﻿-- Chạy trong SQL Server Management Studio.
--- Tạo database trống; ứng dụng Entity Framework tự tạo các bảng tương thích.
+﻿-- VU Coffee: SQL Server database and sample catalog reference data.
+-- Prices are market references for 250g packs, not official VU Coffee prices.
+-- Create the database here, then start the app once so EF Core creates its compatible tables.
+-- After that, this catalog section can be run in SSMS. It is safe to rerun.
+
 IF DB_ID(N'VUCoffeeApp') IS NULL
 BEGIN
     CREATE DATABASE [VUCoffeeApp];
 END;
+GO
+
+USE [VUCoffeeApp];
+GO
+
+IF OBJECT_ID(N'dbo.Categories', N'U') IS NULL
+BEGIN
+    PRINT N'Run VUCoffee once first so Entity Framework can create the application tables.';
+    RETURN;
+END;
+
+IF NOT EXISTS (SELECT 1 FROM dbo.Categories WHERE Name = N'Cà phê hạt')
+    INSERT dbo.Categories(Name, Description) VALUES (N'Cà phê hạt', N'Cà phê hạt rang, quy cách tham khảo 250g.');
+IF NOT EXISTS (SELECT 1 FROM dbo.Categories WHERE Name = N'Cà phê bột')
+    INSERT dbo.Categories(Name, Description) VALUES (N'Cà phê bột', N'Cà phê rang xay, quy cách tham khảo 250g.');
+
+DECLARE @Catalog TABLE
+(
+    Name NVARCHAR(160), Slug NVARCHAR(160), Description NVARCHAR(2000),
+    Price DECIMAL(18,0), CategoryName NVARCHAR(100)
+);
+INSERT INTO @Catalog(Name, Slug, Description, Price, CategoryName) VALUES
+(N'Arabica Đà Lạt rang mộc 250g', N'arabica-da-lat-rang-moc-250g', N'Cà phê Arabica rang mộc, gói 250g.', 250000, N'Cà phê hạt'),
+(N'Robusta Đà Lạt rang mộc 250g', N'robusta-da-lat-rang-moc-250g', N'Cà phê Robusta rang mộc, gói 250g.', 220000, N'Cà phê hạt'),
+(N'Robusta Cư M’gar 250g', N'robusta-cu-mgar-250g', N'Cà phê Robusta nguồn gốc Cư M’gar, gói 250g.', 110000, N'Cà phê hạt'),
+(N'Catimor Núi Min 250g', N'catimor-nui-min-250g', N'Cà phê Catimor, gói 250g.', 190000, N'Cà phê hạt'),
+(N'Arabica rang xay 250g', N'arabica-rang-xay-250g', N'Cà phê Arabica dạng rang xay, gói 250g.', 221000, N'Cà phê bột'),
+(N'Cà phê rang xay 250g', N'ca-phe-rang-xay-250g', N'Cà phê rang xay, gói 250g.', 180000, N'Cà phê bột');
+
+INSERT INTO dbo.Products(Name, Slug, Description, Price, ImageUrl, Stock, IsFeatured, IsActive, CreatedAt, CategoryId)
+SELECT c.Name, c.Slug, c.Description, c.Price, N'', 20, 0, 1, SYSUTCDATETIME(), cat.Id
+FROM @Catalog AS c
+JOIN dbo.Categories AS cat ON cat.Name = c.CategoryName
+WHERE NOT EXISTS (SELECT 1 FROM dbo.Products AS p WHERE p.Slug = c.Slug);
 GO
