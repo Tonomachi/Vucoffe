@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using VUCoffee.Models;
 
 namespace VUCoffee.Data;
 
@@ -23,28 +22,23 @@ public static class DbInitializer
             await users.CreateAsync(admin, "VuCoffee@123");
             await users.AddToRoleAsync(admin, "Admin");
         }
-        if (await db.Categories.AnyAsync()) return;
-        var categories = new[]
+
+        // Remove only products seeded by the original demo initializer.
+        var demoSlugs = new[]
         {
-            new Category { Name="Cà phê hạt", Description="Hạt cà phê tuyển chọn, rang mới." },
-            new Category { Name="Cà phê bột", Description="Cà phê xay phù hợp nhiều cách pha." },
-            new Category { Name="Dụng cụ pha", Description="Dụng cụ dành cho góc cà phê tại nhà." }
+            "arabica-cau-dat", "robusta-honey", "blend-vu-signature",
+            "ca-phe-phin-truyen-thong", "cold-brew-u-lanh", "bo-phin-inox-vu"
         };
-        db.Categories.AddRange(categories);
+        var demoProducts = await db.Products.Where(p => demoSlugs.Contains(p.Slug)).ToListAsync();
+        var demoCategoryIds = demoProducts.Select(p => p.CategoryId).Distinct().ToArray();
+        db.Products.RemoveRange(demoProducts);
         await db.SaveChangesAsync();
-        var products = new[]
-        {
-            ProductSeed("Arabica Cầu Đất", "arabica-cau-dat", "Hạt Arabica vùng cao, hương hoa và vị chua thanh cân bằng.", 185000, "https://images.unsplash.com/photo-1559525839-b184a4d698c7?auto=format&fit=crop&w=900&q=85", 35, true, categories[0]),
-            ProductSeed("Robusta Honey", "robusta-honey", "Robusta sơ chế honey, hậu vị ngọt và đậm đà.", 145000, "https://images.unsplash.com/photo-1447933601403-0c6688de566e?auto=format&fit=crop&w=900&q=85", 42, true, categories[0]),
-            ProductSeed("Blend VU Signature", "blend-vu-signature", "Phối trộn độc quyền cho tách cà phê cân bằng mỗi ngày.", 165000, "https://images.unsplash.com/photo-1442512595331-e89e73853f31?auto=format&fit=crop&w=900&q=85", 28, true, categories[0]),
-            ProductSeed("Cà phê phin truyền thống", "ca-phe-phin-truyen-thong", "Cà phê rang xay đậm vị, dành cho cách pha phin Việt Nam.", 99000, "https://images.unsplash.com/photo-1511537190424-bbbab87ac5eb?auto=format&fit=crop&w=900&q=85", 50, false, categories[1]),
-            ProductSeed("Cold Brew ủ lạnh", "cold-brew-u-lanh", "Hương vị nhẹ nhàng, dễ uống, phù hợp thưởng thức lạnh.", 125000, "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=900&q=85", 24, false, categories[1]),
-            ProductSeed("Bộ phin inox VU", "bo-phin-inox-vu", "Phin inox bền chắc với thiết kế tối giản.", 89000, "https://images.unsplash.com/photo-1517701604599-bb29b565090c?auto=format&fit=crop&w=900&q=85", 18, false, categories[2])
-        };
-        db.Products.AddRange(products);
+
+        // Delete the now-empty categories that belonged to those demo products.
+        var emptyDemoCategories = await db.Categories
+            .Where(c => demoCategoryIds.Contains(c.Id) && !db.Products.Any(p => p.CategoryId == c.Id))
+            .ToListAsync();
+        db.Categories.RemoveRange(emptyDemoCategories);
         await db.SaveChangesAsync();
     }
-
-    private static Product ProductSeed(string name, string slug, string description, decimal price, string image, int stock, bool featured, Category category) =>
-        new() { Name=name, Slug=slug, Description=description, Price=price, ImageUrl=image, Stock=stock, IsFeatured=featured, Category=category, IsActive=true };
 }
