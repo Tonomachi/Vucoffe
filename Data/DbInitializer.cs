@@ -37,6 +37,16 @@ public static class DbInitializer
                 if (!createResult.Succeeded)
                     throw new InvalidOperationException("Could not create the bootstrap admin account: " + string.Join("; ", createResult.Errors.Select(e => e.Description)));
             }
+            else if (!await users.CheckPasswordAsync(admin, adminPassword))
+            {
+                var resetToken = await users.GeneratePasswordResetTokenAsync(admin);
+                var resetResult = await users.ResetPasswordAsync(admin, resetToken, adminPassword);
+                if (!resetResult.Succeeded)
+                    throw new InvalidOperationException("Could not reset the bootstrap admin password: " + string.Join("; ", resetResult.Errors.Select(e => e.Description)));
+                admin.LockoutEnd = null;
+                admin.AccessFailedCount = 0;
+                await users.UpdateAsync(admin);
+            }
             if (!await users.IsInRoleAsync(admin, "Admin"))
                 await users.AddToRoleAsync(admin, "Admin");
         }
