@@ -34,7 +34,8 @@ public class ProductFormViewModel
     [Required, StringLength(160)] [Display(Name="Tên sản phẩm")] public string Name { get; set; } = "";
     [Required, StringLength(2000)] [Display(Name="Mô tả")] public string Description { get; set; } = "";
     [Range(1000, 100000000)] [Display(Name="Giá bán (₫)")] public decimal Price { get; set; }
-    [StringLength(500), Url] [Display(Name="Ảnh (URL, không bắt buộc)")] public string? ImageUrl { get; set; }
+    [Display(Name="Chọn ảnh từ máy tính (không bắt buộc)")] public IFormFile? ImageFile { get; set; }
+    public string? CurrentImageUrl { get; set; }
     [Range(0, 100000)] [Display(Name="Tồn kho")] public int Stock { get; set; }
     [Range(1, int.MaxValue, ErrorMessage="Vui lòng chọn danh mục.")] [Display(Name="Danh mục")] public int CategoryId { get; set; }
     [Display(Name="Sản phẩm nổi bật")] public bool IsFeatured { get; set; }
