@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VUCoffee.Data;
 using VUCoffee.Models;
+using VUCoffee;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
